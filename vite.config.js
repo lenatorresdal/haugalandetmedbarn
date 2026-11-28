@@ -56,6 +56,6 @@ export default defineConfig({
   plugins: [react(), seoPagesInDevelopment()],
   build: {
     manifest: true,
-    rollupOptions: { input: ['index.html', 'src/activity-rating-entry.jsx'] },
+    rollupOptions: { input: ['index.html', 'src/activity-rating-entry.jsx', 'src/activity-detail.js'] },
   },
 });

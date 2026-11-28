@@ -14,6 +14,32 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("aktivitetsoversikten", () => {
+  it("tar med filtervalgene fra oversikten i lenken til aktiviteten", async () => {
+    const query = new URLSearchParams({
+      tilbud: "courses",
+      kategori: "Sang & musikk",
+      sted: "Karmøy",
+      permisjon: "1",
+      utm_source: "test",
+    });
+    query.append("alder", "baby");
+    query.append("alder", "age-1");
+    window.history.replaceState(null, "", `/?${query}#aktiviteter`);
+    localStorage.setItem("permliv-favorites", '["babysang-norheim","babysang-akra"]');
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "Mine favoritter (2)" }));
+    const link = screen.getByRole("link", { name: "Babysang i Norheim kirke" });
+    const url = new URL(link.href);
+    expect(url.pathname).toBe("/aktiviteter/babysang-norheim/");
+    query.delete("utm_source");
+    query.set("favoritter", "1");
+    query.sort();
+    url.searchParams.sort();
+    expect(url.searchParams.toString()).toBe(query.toString());
+    expect(url.hash).toBe("");
+  });
+
   it("åpner en delt aktivitet uavhengig av filtre og lar brukeren vise resten", async () => {
     window.history.replaceState(
       null,

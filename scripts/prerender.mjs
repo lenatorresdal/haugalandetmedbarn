@@ -25,11 +25,12 @@ try {
   const renderActivityArt = activity => renderToStaticMarkup(createElement(ActivityArt, { scene: activity.scene, background: activity.bg }));
   const manifest = JSON.parse(await readFile('dist/.vite/manifest.json', 'utf8'));
   const ratingScript = manifest['src/activity-rating-entry.jsx'].file;
+  const detailScript = manifest['src/activity-detail.js'].file;
   const contentStyles = await readFile('dist/innhold.css');
   const stylesHash = createHash('sha256').update(contentStyles).digest('hex').slice(0, 12);
   const contentStylesPath = `/assets/innhold-${stylesHash}.css`;
   await writeFile(`dist${contentStylesPath}`, contentStyles);
-  const seoPaths = await writeSeoPages(siteUrl, 'dist', renderActivityArt, `/${ratingScript}`, contentStylesPath);
+  const seoPaths = await writeSeoPages(siteUrl, 'dist', renderActivityArt, `/${ratingScript}`, contentStylesPath, `/${detailScript}`);
   if (siteUrl) {
     const escapedSiteUrl = siteUrl.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
     const websiteData = JSON.stringify({

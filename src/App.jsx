@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { activities, categories } from "./activities.js";
-import { ageGroups, isAllAges, matchesAge } from "./ageFilters.js";
-import { activityViews, matchesView } from "./participation.js";
-import { fitsParentalLeave } from "./parentalLeave.js";
+import { ageGroups } from "./ageFilters.js";
+import { activityViews } from "./participation.js";
+import { activityFilterParams, getActivityResults } from "./activityFilters.js";
 import useFavorites from "./useFavorites.js";
 import useUrlFilters from "./useUrlFilters.js";
 import TipsInvitation from "./components/TipsInvitation.jsx";
@@ -88,7 +88,8 @@ export default function App() {
   function openContact() {
     setContactRevision((previous) => previous + 1);
   }
-  const [{ view, category, municipality, onlySaved, parentalLeaveOnly, selectedAges }, updateFilter] = useUrlFilters();
+  const [filters, updateFilter] = useUrlFilters();
+  const { view, category, municipality, onlySaved, parentalLeaveOnly, selectedAges } = filters;
   const setFilter = (key, value) => {
     if (sharedActivity) showAllActivities();
     updateFilter(key, value);
@@ -117,25 +118,13 @@ export default function App() {
     toggleFavorite(id);
   }
 
-  const filtered = activities.filter(
-    (activity) =>
-      (!hasPlaceFilter ||
-        activity.municipality === municipality) &&
-      (!onlySaved || favorites.has(activity.id)) &&
-      (!parentalLeaveOnly || fitsParentalLeave(activity)) &&
-      (!hasCategoryFilter || activity.category === category),
-  );
-
-  const ageMatches = filtered
-    .filter((activity) => selectedAges.length === 0 || selectedAgeGroups.some((group) => matchesAge(activity, group)))
-    .sort((a, b) => selectedAges.length === 0 ? 0 : Number(isAllAges(a)) - Number(isAllAges(b)));
-  const shown = sharedActivity ? [sharedActivity] : ageMatches.filter((activity) => matchesView(activity, view));
-  const otherViewCount = sharedActivity ? 0 : ageMatches.length - shown.length;
+  const results = getActivityResults(filters, favorites);
+  const shown = sharedActivity ? [sharedActivity] : results.matches;
+  const otherViewCount = sharedActivity ? 0 : results.otherViewCount;
   const otherView = view === "experiences" ? "courses" : "experiences";
   const otherViewName = view === "experiences" ? "kurs" : otherViewCount === 1 ? "opplevelse" : "opplevelser";
-  const unknownAge = sharedActivity || selectedAges.length === 0
-    ? []
-    : filtered.filter((activity) => !activity.ageRange && matchesView(activity, view));
+  const unknownAge = sharedActivity ? [] : results.unknownAge;
+  const filterParams = sharedActivity ? undefined : activityFilterParams(filters);
   const activeFilters = [
     ...selectedAgeGroups.map((group) => ({ label: group.label, clear: () => toggleAge(group.value) })),
     ...(hasPlaceFilter ? [{ label: municipality, clear: () => setMunicipality("Alle steder") }] : []),
@@ -248,6 +237,7 @@ export default function App() {
                   key={activity.id}
                   activity={activity}
                   initiallyOpen={Boolean(sharedActivity)}
+                  filterParams={filterParams}
                   saved={favorites.has(activity.id)}
                   onToggleFavorite={handleToggleFavorite}
                 />
@@ -278,7 +268,7 @@ export default function App() {
               <h3 id="unknown-age-heading">Sjekk alder hos arrangøren</h3>
               <p>Disse aktivitetene passer de andre valgene dine, men har uavklart alder.</p>
               <ActivityGrid>
-                {unknownAge.map((activity) => <ActivityCard key={activity.id} activity={activity}
+                {unknownAge.map((activity) => <ActivityCard key={activity.id} activity={activity} filterParams={filterParams}
                   saved={favorites.has(activity.id)} onToggleFavorite={handleToggleFavorite} />)}
               </ActivityGrid>
             </section>

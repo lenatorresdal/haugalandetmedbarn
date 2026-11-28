@@ -30,8 +30,22 @@ h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.04em;margin:32px 0 16px;max-w
 
 /* Activity pages share their illustrations and palette with the overview cards. */
 .activity-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:18px 0 16px;font-size:1rem;font-weight:700;text-underline-offset:4px}
-.activity-back:has(+ .activity-page){margin:8px 0}
 .activity-back img{flex-shrink:0}
+.activity-navigation{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;margin:12px 0}
+.activity-navigation .activity-back{margin:0}
+.activity-pagination{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;padding:4px;border:1px solid var(--line);border-radius:14px;background:white}
+.activity-page > .activity-pagination{align-self:center}
+.activity-pagination[hidden],.activity-pagination a[hidden]{display:none}
+.activity-position{grid-column:2;grid-row:1;padding:0 6px;text-align:center;color:var(--muted);font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums}
+.activity-pagination a{grid-row:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:44px;padding:6px 8px;border-radius:10px;color:var(--green);font-weight:700;text-decoration:none}
+.activity-pagination a:hover{background:#f0f3ed}
+.activity-pagination a span{min-width:0;overflow-wrap:anywhere}
+.activity-pagination svg{flex-shrink:0}
+.activity-previous{grid-column:1}
+.activity-previous svg{transform:rotate(180deg)}
+.activity-pagination .activity-next{grid-column:3;background:#eaf0e7}
+.activity-pagination .activity-next:hover{background:#dce8d9}
+@media(max-width:480px){.activity-pagination{width:100%}}
 .activity-page{display:flex;flex-direction:column;gap:clamp(20px,2.2vw,28px)}
 .activity-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px clamp(16px,3vw,32px);align-items:end;padding:clamp(16px,2vw,24px);background:var(--activity-background, #eef1e8);border-radius:16px}
 .activity-hero-heading{grid-column:1/-1;min-width:0}

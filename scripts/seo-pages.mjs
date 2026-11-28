@@ -1,14 +1,23 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { activities } from '../src/activities.js';
+import { activityPath } from '../src/activityFilters.js';
 import { fitsParentalLeave } from '../src/parentalLeave.js';
 import { matchesView, participationTypes } from '../src/participation.js';
 
 const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const slug = value => ({ Haugesund: 'haugesund', Karmøy: 'karmoy', Tysvær: 'tysvaer', Vindafjord: 'vindafjord', Sveio: 'sveio' })[value];
-const pathFor = activity => `/aktiviteter/${activity.id}/`;
+const pathFor = activity => activityPath(activity.id);
 const placePhrase = place => `${place === 'Karmøy' ? 'på' : 'i'} ${place}`;
 const summary = text => text.length <= 155 ? text : `${text.slice(0, 155).replace(/\s+\S*$/, '')}…`;
-const activityLink = activity => `<li><a href="${escape(pathFor(activity))}">${escape(activity.title)}</a> · ${escape(activity.municipality)}</li>`;
+const activityLinks = (items, params) => items.map(activity =>
+  `<li><a href="${escape(activityPath(activity.id, params))}">${escape(activity.title)}</a> · ${escape(activity.municipality)}</li>`,
+).join('');
+const paginationArrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>';
+const pagination = label => `<nav class="activity-pagination" aria-label="${label}" hidden>
+  <a class="activity-previous" data-activity-previous hidden>${paginationArrow}<span>Forrige</span></a>
+  <span class="activity-position" data-activity-position></span>
+  <a class="activity-next" data-activity-next hidden><span>Neste</span>${paginationArrow}</a>
+</nav>`;
 const parentalLeavePath = place => `/steder/${slug(place)}/permisjon/`;
 const parentalLeaveIntros = new Map([
   ['Haugesund', 'I foreldrepermisjon i Haugesund? Bli med på babysang, babysvømming eller trilletur, eller møt andre foreldre på biblioteket. Her finner du også trening der babyen kan bli med.'],
@@ -18,7 +27,7 @@ const parentalLeaveIntros = new Map([
   ['Vindafjord', 'Se aktivitetsoversikten for tilbud for barn og familier i Vindafjord.'],
 ]);
 
-export async function writeSeoPages(siteUrl, outputDirectory = "dist", renderActivityArt = null, ratingScript = null, contentStylesPath = "/innhold.css") {
+export async function writeSeoPages(siteUrl, outputDirectory = "dist", renderActivityArt = null, ratingScript = null, contentStylesPath = "/innhold.css", detailScript = "/src/activity-detail.js") {
   const paths = [];
   async function page(path, title, description, body, breadcrumbs = [], searchTitle = title) {
     const dir = `${outputDirectory}${path}`;
@@ -116,9 +125,12 @@ export async function writeSeoPages(siteUrl, outputDirectory = "dist", renderAct
                   <span class="share-activity-check" aria-hidden="true" hidden>✓</span>
                 </div>
                 <div class="share-activity-notice" role="status"></div>
-              </div></div><script type="module" src="/del-aktivitet.js"></script>`;
-    const body = `<a class="activity-back" href="/?tilbud=all#aktiviteter"><img src="/tilbakepil.svg" width="18" height="18" alt="">Tilbake til aktivitetsoversikten</a>
-      <article class="activity-page">
+              </div></div>`;
+    const body = `<div class="activity-navigation">
+      <a class="activity-back" href="/?tilbud=all#aktiviteter"><img src="/tilbakepil.svg" width="18" height="18" alt="">Tilbake til aktivitetsoversikten</a>
+      ${pagination('Bla i aktiviteter')}
+    </div>
+      <article class="activity-page" data-activity-id="${escape(activity.id)}">
         <header class="activity-hero" style="--activity-background: ${escape(activity.bg)}">
           <div class="activity-hero-heading">
             <p class="page-kicker">${escape(activity.category)} · ${escape(activity.municipality)}</p>
@@ -149,15 +161,17 @@ export async function writeSeoPages(siteUrl, outputDirectory = "dist", renderAct
           <div data-activity-rating="${escape(activity.id)}" data-activity-title="${escape(title)}"></div>
           <script type="module" src="${escape(ratingScript)}"></script>
         </section>` : ''}
-        ${related.length ? `<section class="related-activities"><h2>Flere tips ${escape(placePhrase(activity.municipality))}</h2><ul class="columns">${related.map(activityLink).join('')}</ul></section>` : ''}
-      </article>`;
+        ${pagination('Bla videre i aktivitetslisten')}
+        ${related.length ? `<section class="related-activities"><h2>Flere tips ${escape(placePhrase(activity.municipality))}</h2><ul class="columns">${activityLinks(related)}</ul></section>` : ''}
+      </article>
+      <script type="module" src="${escape(detailScript)}"></script>`;
     await page(pathFor(activity), title, description, body, [
       { label: 'Steder', href: '/steder/' },
       { label: activity.municipality, href: `/steder/${slug(activity.municipality)}/` },
     ], searchTitle);
   }
   const courses = activities.filter(activity => matchesView(activity, 'courses'));
-  await page('/kurs/', 'Kurs og faste aktiviteter for barn på Haugalandet', 'Finn babysang, babysvømming og andre kurs og faste aktiviteter for barn og familier på Haugalandet.', `<h1>Kurs og faste aktiviteter for barn på Haugalandet</h1><p class="intro">Her finner du kurs og faste tilbud for barn og familier. Sjekk aktuelle datoer, ledige plasser og påmelding hos arrangøren.</p><p><a class="filter-link" href="/?tilbud=courses#aktiviteter">Filtrer kurs etter sted og alder</a></p><ul class="columns">${courses.map(activityLink).join('')}</ul>`);
+  await page('/kurs/', 'Kurs og faste aktiviteter for barn på Haugalandet', 'Finn babysang, babysvømming og andre kurs og faste aktiviteter for barn og familier på Haugalandet.', `<h1>Kurs og faste aktiviteter for barn på Haugalandet</h1><p class="intro">Her finner du kurs og faste tilbud for barn og familier. Sjekk aktuelle datoer, ledige plasser og påmelding hos arrangøren.</p><p><a class="filter-link" href="/?tilbud=courses#aktiviteter">Filtrer kurs etter sted og alder</a></p><ul class="columns">${activityLinks(courses, new URLSearchParams({ tilbud: 'courses' }))}</ul>`);
   const places = [...new Set(activities.map(a => a.municipality))].sort((a,b) => a.localeCompare(b, 'nb'));
   await page('/steder/', 'Aktiviteter for barn etter sted', 'Finn aktiviteter for barn og familier i Haugesund, Karmøy, Tysvær, Vindafjord og Sveio.', `<h1>Finn aktiviteter etter sted</h1><p class="intro">Utforsk turer, besøk og aktiviteter for barn og familier på Haugalandet.</p><ul class="columns">${places.map(place => `<li><a href="/steder/${slug(place)}/">${escape(place)}</a> · ${activities.filter(a => a.municipality === place).length} aktiviteter</li>`).join('')}</ul>`);
   for (const place of places) {
@@ -167,7 +181,7 @@ export async function writeSeoPages(siteUrl, outputDirectory = "dist", renderAct
     const leaveIntro = parentalLeaveIntros.get(place);
     const leaveLink = leaveIntro ? `<p><a class="filter-link" href="${parentalLeavePath(place)}">Aktiviteter i permisjon ${escape(placePhrase(place))}</a></p>` : '';
     const placeBreadcrumbs = [{ label: 'Steder', href: '/steder/' }];
-    await page(placePath, `Aktiviteter for barn ${placePhrase(place)}`, `Finn aktiviteter for barn og familier ${placePhrase(place)}: turer, opplevelser og tilbud i nærområdet.`, `<h1>Aktiviteter for barn ${escape(placePhrase(place))}</h1><p class="intro">Her finner du forslag til aktiviteter og opplevelser for barn og familier ${escape(placePhrase(place))}. Velg en aktivitet for praktisk informasjon og lenke til arrangøren.</p><p><a class="filter-link" href="/?tilbud=all&amp;sted=${encodeURIComponent(place)}#aktiviteter">Filtrer aktiviteter ${escape(placePhrase(place))} etter alder og type</a></p>${leaveLink}<ul class="columns">${items.map(activityLink).join('')}</ul>`, placeBreadcrumbs);
+    await page(placePath, `Aktiviteter for barn ${placePhrase(place)}`, `Finn aktiviteter for barn og familier ${placePhrase(place)}: turer, opplevelser og tilbud i nærområdet.`, `<h1>Aktiviteter for barn ${escape(placePhrase(place))}</h1><p class="intro">Her finner du forslag til aktiviteter og opplevelser for barn og familier ${escape(placePhrase(place))}. Velg en aktivitet for praktisk informasjon og lenke til arrangøren.</p><p><a class="filter-link" href="/?tilbud=all&amp;sted=${encodeURIComponent(place)}#aktiviteter">Filtrer aktiviteter ${escape(placePhrase(place))} etter alder og type</a></p>${leaveLink}<ul class="columns">${activityLinks(items, new URLSearchParams({ sted: place }))}</ul>`, placeBreadcrumbs);
 
     if (leaveIntro) {
       const title = `I permisjon ${placePhrase(place)} – aktiviteter med baby`;
@@ -177,7 +191,7 @@ export async function writeSeoPages(siteUrl, outputDirectory = "dist", renderAct
         <p class="intro">${escape(leaveIntro)}</p>
         <section>
           <h2>Tilbud for deg og babyen</h2>
-          ${leaveItems.length ? `<ul class="columns">${leaveItems.map(activityLink).join('')}</ul>` : `<p>Ingen permisjonsaktiviteter er listet her ennå. <a href="${placePath}">Se alle aktiviteter ${escape(placePhrase(place))}</a>.</p>`}
+          ${leaveItems.length ? `<ul class="columns">${activityLinks(leaveItems, new URLSearchParams({ sted: place, permisjon: '1' }))}</ul>` : `<p>Ingen permisjonsaktiviteter er listet her ennå. <a href="${placePath}">Se alle aktiviteter ${escape(placePhrase(place))}</a>.</p>`}
         </section>
         <p><a class="filter-link" href="/?permisjon=1&amp;sted=${encodeURIComponent(place)}#aktiviteter">Åpne permisjonsfilteret for ${escape(place)}</a></p>
       `, [...placeBreadcrumbs, { label: place, href: placePath }]);

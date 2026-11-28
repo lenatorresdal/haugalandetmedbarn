@@ -6,6 +6,7 @@ import { writeSeoPages } from './seo-pages.mjs';
 import { activities } from '../src/activities.js';
 import { fitsParentalLeave } from '../src/parentalLeave.js';
 import { matchesView } from '../src/participation.js';
+import { initActivityNavigation } from '../src/activity-detail.js';
 
 let directory;
 let paths;
@@ -40,6 +41,7 @@ describe('forhåndsgenererte innholdssider', () => {
         expect(age?.nextElementSibling.textContent).toBe(activity.age);
       }
       expect(document.querySelector('.activity-back').getAttribute('href')).toBe('/?tilbud=all#aktiviteter');
+      expect(document.querySelector('script[src="/src/activity-detail.js"]')).not.toBeNull();
       expect(document.querySelector('.activity-illustration svg').getAttribute('aria-hidden')).toBe('true');
       expect(document.querySelector('[data-activity-rating]').dataset.activityRating).toBe(activity.id);
       expect(document.querySelector('script[src="/assets/activity-rating.js"]')).not.toBeNull();
@@ -52,12 +54,13 @@ describe('forhåndsgenererte innholdssider', () => {
     const courses = await documentFor('/kurs/');
     expect(courses.querySelector('[data-activity-rating]')).toBeNull();
     const courseLinks = [...courses.querySelectorAll('.columns a')].map(link => link.getAttribute('href'));
-    expect(courseLinks).toEqual(activities.filter(activity => matchesView(activity, 'courses')).map(activity => `/aktiviteter/${activity.id}/`));
+    expect(courseLinks).toEqual(activities.filter(activity => matchesView(activity, 'courses')).map(activity => `/aktiviteter/${activity.id}/?tilbud=courses`));
     const karmoy = await documentFor('/steder/karmoy/');
     expect(karmoy.querySelector('h1').textContent).toBe('Aktiviteter for barn på Karmøy');
     const href = new URL(karmoy.querySelector('.filter-link').getAttribute('href'), 'https://example.no');
     expect(href.searchParams.get('tilbud')).toBe('all');
     expect(href.searchParams.get('sted')).toBe('Karmøy');
+    expect(karmoy.querySelector('.columns a').getAttribute('href')).toMatch(/\?sted=Karm%C3%B8y$/);
     expect(karmoy.querySelector('.skip-link').getAttribute('href')).toBe('#innhold');
   });
 
@@ -123,10 +126,84 @@ describe('forhåndsgenererte innholdssider', () => {
     } else {
       expect(expected.length).toBeGreaterThan(0);
     }
-    expect(links.map(link => link.getAttribute('href'))).toEqual(expected.map(activity => `/aktiviteter/${activity.id}/`));
+    expect(links.map(link => link.getAttribute('href'))).toEqual(expected.map(activity => `/aktiviteter/${activity.id}/?sted=${encodeURIComponent(place)}&permisjon=1`));
     const filterUrl = new URL(document.querySelector('.filter-link').getAttribute('href'), 'https://example.no');
     expect(filterUrl.searchParams.get('sted')).toBe(place);
     expect(filterUrl.searchParams.get('permisjon')).toBe('1');
+  });
+
+  it('blar i den filtrerte listen og beholder filtervalgene på neste side og tilbake', async () => {
+    const firstPath = '/aktiviteter/babysang-norheim/';
+    const lastPath = '/aktiviteter/babysang-akra/';
+    const filters = new URLSearchParams({
+      tilbud: 'courses', kategori: 'Sang & musikk', sted: 'Karmøy', favoritter: '1', permisjon: '1',
+    });
+    filters.append('alder', 'baby');
+    filters.append('alder', 'age-1');
+    const favorites = new Set(['babysang-norheim', 'babysang-akra', 'sang']);
+    const oldUrl = window.location.href;
+    try {
+      window.history.replaceState(null, '', `${firstPath}?${filters}`);
+      const first = await documentFor(firstPath);
+      const update = initActivityNavigation(first, '');
+      update(favorites);
+      expect(first.querySelector('[data-activity-previous]').hidden).toBe(true);
+      const nextLinks = [...first.querySelectorAll('[data-activity-next]')];
+      expect(nextLinks.map(link => link.getAttribute('href'))).toEqual(Array(2).fill(`${lastPath}?${filters}`));
+      expect(nextLinks.every(link => !link.hidden)).toBe(true);
+      expect(first.querySelector('.activity-back').getAttribute('href')).toBe(`/?${filters}#aktiviteter`);
+      expect(first.querySelector('[data-activity-position]').textContent).toBe('1 av 2 treff');
+      expect(first.querySelector('.activity-pagination').textContent).not.toContain('Se alle aktiviteter');
+      expect(nextLinks.every(link => link.querySelector('svg[aria-hidden="true"]'))).toBe(true);
+
+      favorites.delete('babysang-norheim');
+      update(favorites);
+      expect(nextLinks[0].getAttribute('href')).toBe(`${lastPath}?${filters}`);
+
+      window.history.replaceState(null, '', nextLinks[0].getAttribute('href'));
+      const last = await documentFor(lastPath);
+      const updateLast = initActivityNavigation(last, '');
+      updateLast(new Set([...favorites, 'babysang-norheim']));
+      const restart = last.querySelector('[data-activity-next]');
+      expect(restart.textContent).toBe('Til første');
+      expect(restart.getAttribute('aria-label')).toBe('Til første aktivitet: Babysang i Norheim kirke');
+      expect(restart.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+      expect(restart.getAttribute('href')).toBe(`${firstPath}?${filters}`);
+      expect(last.querySelector('[data-activity-previous]').hidden).toBe(true);
+      updateLast(favorites);
+      expect(restart.hidden).toBe(true);
+      expect(last.querySelector('[data-activity-position]').textContent).toBe('1 av 1 treff');
+      expect(last.querySelector('.activity-back').getAttribute('href')).toBe(`/?${filters}#aktiviteter`);
+      expect(last.querySelector('.share-activity').dataset.sharePath).toBe(lastPath);
+    } finally {
+      window.history.replaceState(null, '', oldUrl);
+    }
+  });
+
+  it('lar brukeren nå alle aktivitetene når blaingen starter nest sist', async () => {
+    const order = activities.map(activity => `/aktiviteter/${activity.id}/`);
+    const oldUrl = window.location.href;
+    const visited = [];
+    let path = order.at(-2);
+    try {
+      for (let index = 0; index < order.length; index += 1) {
+        visited.push(path);
+        window.history.replaceState(null, '', path);
+        const page = await documentFor(path);
+        initActivityNavigation(page, '')(new Set());
+        const next = page.querySelector('[data-activity-next]');
+        expect(next.hidden).toBe(false);
+        if (path === order.at(-1)) {
+          expect(next.textContent).toBe('Til første');
+          expect(page.querySelector('[data-activity-position]').textContent).toBe(`${order.length} av ${order.length}`);
+        }
+        path = next.getAttribute('href');
+      }
+      expect(visited).toEqual([...order.slice(-2), ...order.slice(0, -2)]);
+      expect(path).toBe(visited[0]);
+    } finally {
+      window.history.replaceState(null, '', oldUrl);
+    }
   });
 
   it('deler hovednavigasjon og utelater personvernlenken på selve personvernsiden', async () => {

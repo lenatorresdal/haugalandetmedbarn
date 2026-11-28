@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
+import { activityPath } from '../activityFilters.js';
 import ActivityArt from './illustrations/ActivityArt.jsx';
 import HeartIcon from './icons/HeartIcon.jsx';
 
-export default function ActivityCard({ activity, saved, onToggleFavorite, initiallyOpen = false }) {
+export default function ActivityCard({ activity, saved, onToggleFavorite, initiallyOpen = false, filterParams }) {
   const cardRef = useRef(null);
   useEffect(() => {
     if (!initiallyOpen || !cardRef.current) return;
@@ -31,7 +32,7 @@ export default function ActivityCard({ activity, saved, onToggleFavorite, initia
         <div className="card-overview">
           <div className="card-overview-content">
             <div className="category">{activity.category}</div>
-            <h3><a className="card-link" href={`/aktiviteter/${activity.id}/`}>{activity.title}</a></h3>
+            <h3><a className="card-link" href={activityPath(activity.id, filterParams)}>{activity.title}</a></h3>
             {activity.age && <div className="activity-age">Alder: {activity.age}</div>}
             <div className="meta">
               {locations.map((location) => (

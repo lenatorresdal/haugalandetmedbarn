@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { fireEvent, waitFor } from '@testing-library/react';
-import { initOverviewBack, initShareActivity } from '../public/del-aktivitet.js';
+import { initActivityNavigation, initShareActivity } from './activity-detail.js';
 
 const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
 afterEach(() => {
@@ -76,7 +76,7 @@ it('markerer lenken for manuell kopiering når nettleseren avviser kopiering', a
 
 it('tar med oversiktsfiltre tilbake når brukeren kom fra forsiden', () => {
   document.body.innerHTML = '<a class="activity-back" href="/?tilbud=all#aktiviteter">Tilbake</a>';
-  initOverviewBack(document, `${window.location.origin}/?sted=Karm%C3%B8y&alder=baby&alder=preschool&permisjon=1&aktivitet=old&kontakt=1`);
+  initActivityNavigation(document, `${window.location.origin}/?sted=Karm%C3%B8y&alder=baby&alder=preschool&permisjon=1&aktivitet=old&kontakt=1`);
   const url = new URL(document.querySelector('.activity-back').href);
   expect(url.searchParams.get('sted')).toBe('Karmøy');
   expect(url.searchParams.getAll('alder')).toEqual(['baby', 'preschool']);
@@ -88,6 +88,6 @@ it('tar med oversiktsfiltre tilbake når brukeren kom fra forsiden', () => {
 
 it('beholder standardlenken når brukeren kommer fra et annet nettsted', () => {
   document.body.innerHTML = '<a class="activity-back" href="/?tilbud=all#aktiviteter">Tilbake</a>';
-  initOverviewBack(document, 'https://example.org/?sted=Karmoy');
+  initActivityNavigation(document, 'https://example.org/?sted=Karmoy');
   expect(document.querySelector('.activity-back').getAttribute('href')).toBe('/?tilbud=all#aktiviteter');
 });
