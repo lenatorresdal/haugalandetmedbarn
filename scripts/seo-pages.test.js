@@ -215,12 +215,26 @@ describe('forhåndsgenererte innholdssider', () => {
     expect(activity.querySelector('.site-footer a[href="/personvern"]')).not.toBeNull();
     for (const page of [privacy, activity]) {
       expect(page.querySelector('.site-name img').getAttribute('src')).toBe('/logo.svg');
-      expect(page.querySelector('link[rel="icon"][type="image/svg+xml"]').getAttribute('href')).toBe('/favicon-kysttur.svg?v=3');
     }
     expect(privacy.querySelector('.activity-back').getAttribute('href')).toBe('/?tilbud=all#aktiviteter');
     expect(privacy.querySelector('.site-footer img')).toBeNull();
     expect(privacy.querySelector('script[src="/analytics-consent.js"]')).not.toBeNull();
     expect(privacy.querySelector('[data-analytics-settings]')).not.toBeNull();
+  });
+
+  it('bruker samme nettleserikoner på forsiden, personvernsiden og innholdssidene', async () => {
+    const parseFile = async path => new DOMParser().parseFromString(await readFile(path, 'utf8'), 'text/html');
+    const pages = [
+      await parseFile('index.html'), await parseFile('public/personvern/index.html'),
+      await documentFor('/aktiviteter/babysvomming/'), await documentFor('/kurs/'),
+    ];
+    const expected = [
+      '/favicon.ico?v=4', '/favicon-kysttur.png?v=4', '/favicon-kysttur.svg?v=4', '/apple-touch-icon.png?v=4',
+    ];
+    for (const page of pages) {
+      const icons = page.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
+      expect([...icons].map(icon => icon.getAttribute('href'))).toEqual(expected);
+    }
   });
 
   it('har egne landemerker for navigasjon, hovedinnhold og footer', async () => {

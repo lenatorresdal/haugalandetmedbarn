@@ -68,8 +68,10 @@ export async function writeSeoPages(siteUrl, outputDirectory = "dist", renderAct
     <meta property="og:description" content="${escape(description)}">
     ${socialUrl}
     <meta name="twitter:card" content="summary">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-kysttur.png?v=3">
-    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-kysttur.svg?v=3">
+    <link rel="icon" sizes="32x32" href="/favicon.ico?v=4">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-kysttur.png?v=4">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-kysttur.svg?v=4">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="${escape(contentStylesPath)}">
