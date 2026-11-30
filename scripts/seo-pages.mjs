@@ -13,7 +13,7 @@ const activityLinks = (items, params) => items.map(activity =>
   `<li><a href="${escape(activityPath(activity.id, params))}">${escape(activity.title)}</a> · ${escape(activity.municipality)}</li>`,
 ).join('');
 const paginationArrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>';
-const pagination = label => `<nav class="activity-pagination" aria-label="${label}" hidden>
+const pagination = label => `<nav class="activity-pagination" aria-label="${label}" data-pagination-pending hidden>
   <a class="activity-previous" data-activity-previous hidden>${paginationArrow}<span>Forrige</span></a>
   <span class="activity-position" data-activity-position></span>
   <a class="activity-next" data-activity-next hidden><span>Neste</span>${paginationArrow}</a>
@@ -29,7 +29,7 @@ const parentalLeaveIntros = new Map([
 
 export async function writeSeoPages(siteUrl, outputDirectory = "dist", renderActivityArt = null, ratingScript = null, contentStylesPath = "/innhold.css", detailScript = "/src/activity-detail.js") {
   const paths = [];
-  async function page(path, title, description, body, breadcrumbs = [], searchTitle = title) {
+  async function page(path, title, description, body, breadcrumbs = [], { searchTitle = title, activity = false } = {}) {
     const dir = `${outputDirectory}${path}`;
     await mkdir(dir, { recursive: true });
     const canonical = siteUrl ? new URL(path, siteUrl).href : null;
@@ -75,6 +75,7 @@ export async function writeSeoPages(siteUrl, outputDirectory = "dist", renderAct
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="${escape(contentStylesPath)}">
+    ${activity ? '<style media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style>' : ''}
     <script src="/analytics-consent.js" defer></script>
   </head>
   <body>
@@ -170,7 +171,7 @@ export async function writeSeoPages(siteUrl, outputDirectory = "dist", renderAct
     await page(pathFor(activity), title, description, body, [
       { label: 'Steder', href: '/steder/' },
       { label: activity.municipality, href: `/steder/${slug(activity.municipality)}/` },
-    ], searchTitle);
+    ], { searchTitle, activity: true });
   }
   const courses = activities.filter(activity => matchesView(activity, 'courses'));
   await page('/kurs/', 'Kurs og faste aktiviteter for barn på Haugalandet', 'Finn babysang, babysvømming og andre kurs og faste aktiviteter for barn og familier på Haugalandet.', `<h1>Kurs og faste aktiviteter for barn på Haugalandet</h1><p class="intro">Her finner du kurs og faste tilbud for barn og familier. Sjekk aktuelle datoer, ledige plasser og påmelding hos arrangøren.</p><p><a class="filter-link" href="/?tilbud=courses#aktiviteter">Filtrer kurs etter sted og alder</a></p><ul class="columns">${activityLinks(courses, new URLSearchParams({ tilbud: 'courses' }))}</ul>`);

@@ -118,6 +118,7 @@ export function initActivityNavigation(root = document, referrer = document.refe
     const next = index >= 0 && list.length > 1 ? list[atEnd ? 0 : index + 1] : undefined;
 
     for (const nav of pagination) {
+      nav.removeAttribute('data-pagination-pending');
       nav.hidden = index < 0;
       if (nav.hidden) continue;
       nav.querySelector('[data-activity-position]').textContent =

@@ -64,6 +64,13 @@ describe('forhåndsgenererte innholdssider', () => {
     expect(karmoy.querySelector('.skip-link').getAttribute('href')).toBe('#innhold');
   });
 
+  it('aktiverer overgang mellom aktivitetssider når brukeren tillater bevegelse', async () => {
+    const activity = await documentFor('/aktiviteter/babysvomming/');
+    const selector = 'head style[media="(prefers-reduced-motion: no-preference)"]';
+    expect(activity.querySelector(selector)?.textContent).toContain('@view-transition { navigation: auto; }');
+    expect((await documentFor('/kurs/')).querySelector(selector)).toBeNull();
+  });
+
   it.each([
     ['padling-eivindsvatnet', 'Bestilling', 'Kreves'],
     ['bowling-lucky-bowl', 'Bestilling', 'Valgfri'],
@@ -145,8 +152,10 @@ describe('forhåndsgenererte innholdssider', () => {
     try {
       window.history.replaceState(null, '', `${firstPath}?${filters}`);
       const first = await documentFor(firstPath);
+      expect(first.querySelectorAll('.activity-pagination[hidden][data-pagination-pending]')).toHaveLength(2);
       const update = initActivityNavigation(first, '');
       update(favorites);
+      expect(first.querySelectorAll('.activity-pagination:not([hidden]):not([data-pagination-pending])')).toHaveLength(2);
       expect(first.querySelector('[data-activity-previous]').hidden).toBe(true);
       const nextLinks = [...first.querySelectorAll('[data-activity-next]')];
       expect(nextLinks.map(link => link.getAttribute('href'))).toEqual(Array(2).fill(`${lastPath}?${filters}`));
