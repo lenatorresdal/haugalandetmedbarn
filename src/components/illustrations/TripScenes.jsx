@@ -108,6 +108,58 @@ const tripScenes = {
     <path d="M108 49q8-8 16 0 8-8 16 0m32 13q6-6 12 0 6-6 12 0" fill="none" stroke="#657f70" strokeWidth="2" />
     <circle cx="286" cy="40" r="18" fill="#f3e9cb" />
   </>,
+  akrasanden: <>
+    <circle cx="274" cy="39" r="19" fill="#f3e9cb" />
+    <path d="M0 74q38-12 85 0t87 0h188v106H0Z" fill="#8eafac" />
+    <path d="M0 105q72-9 144 15t216 26v34H0Z" fill="#c1d6cc" />
+    <path d="M0 111q75-7 143 17t217 27v25H0Z" fill="#fff8e7" />
+    <path d="M0 118q64-4 119 18t241 26v18H0Z" fill="#eadfc6" />
+    <path d="M0 180v-45q58 0 122 45Z" fill="#c8be91" />
+    <path d="M190 101q32 5 64 3m25 19q29 5 56 3m-272-32h24" fill="none" stroke="#dce9e5" strokeWidth="3" strokeLinecap="round" />
+    <path d="M17 151q1-13-6-23m6 23q4-19 16-26m-6 28 8-10m24 19q-2-12-8-17m8 17q5-14 14-18" fill="none" stroke="#829377" strokeWidth="2.5" strokeLinecap="round" />
+    <g strokeLinecap="round" strokeLinejoin="round">
+      <path d="m133 124-3 17m9-16 8 17m2-26 12 8m11 10-3 10m9-10 6 10" fill="none" stroke="#435e57" strokeWidth="5" />
+      <path d="M130 103h13l6 23h-23Z" fill="#af8264" />
+      <path d="m169 119-4 16h16l-3-16Z" fill="#657f70" />
+      <circle cx="137" cy="94" r="8" fill="#dbb28b" />
+      <circle cx="173" cy="112" r="6" fill="#dbb28b" />
+    </g>
+    <path d="M236 169q-7-6-3-10 4-3 7 2 3-5 7-2 4 4-3 10Z" fill="#bf9278" />
+  </>,
+  bukkoy: <>
+    <path d="M0 83h360v97H0Z" fill="#a3beb7" />
+    <path d="M0 110q45-43 113-32l42 44L89 180H0Z" fill="#b9c8a7" />
+    <path d="M194 135q26-48 81-47 40 0 85-22v114H145Z" fill="#9eae89" />
+    <path d="M161 180q32-27 67-44t46-27" fill="none" stroke="#eadfc6" strokeWidth="12" />
+    <path d="M34 79V61h30v18m-35-18 20-14 20 14Z" fill="#fff8e7" />
+    <path d="M35 61V42h9v19m-12-19 8-12 7 12Z" fill="#657f70" />
+    <path d="M0 156q57-12 118-33" fill="none" stroke="#eadfc6" strokeWidth="12" />
+    <path d="m112 123 91 29" stroke="#af8264" strokeWidth="8" strokeLinecap="round" />
+    <path d="m116 114 90 30m-88-30-4 12m22-6-4 12m23-6-4 12m23-6-4 12m23-6-4 12m17-6-4 12" fill="none" stroke="#795e4e" strokeWidth="2.5" strokeLinecap="round" />
+    <path d="M92 155h25m9 12h24m-3-72h29m4 7h23" stroke="#dce9e5" strokeWidth="3" strokeLinecap="round" />
+    <path d="M264 108V76m34 29V58m35 51V70" stroke="#926b51" strokeWidth="4" />
+    <path d="m248 86 16-35 16 35Zm29-13 21-46 21 46Zm39 12 17-39 17 39Z" fill="#657f70" />
+    <ellipse cx="66" cy="119" rx="13" ry="8" fill="#fff8e7" />
+    <path d="M57 124v6m14-6v6" stroke="#655b48" strokeWidth="2" strokeLinecap="round" />
+    <circle cx="77" cy="116" r="5" fill="#655b48" />
+  </>,
+  sculptureTrail: <>
+    <path d="M0 126q100-20 192-6t168-6v66H0Z" fill="#cbd3b8" />
+    <path d="M33 111V62h74v49Zm82 0V49h64v62Zm142 0V62h65v49Z" fill="#f6edd6" />
+    <path d="M23 65l46-34 49 34Zm85-13 37-30 43 30Zm141 13 40-31 43 31Z" fill="#b98263" />
+    <path d="M45 75h15v16H45Zm28 0h15v16H73Zm55-14h16v17h-16Zm25 0h16v17h-16Zm117 14h13v16h-13Zm24 0h13v16h-13Z" fill="#a3beb7" />
+    <path d="M70 180q38-31 93-34t111-33" fill="none" stroke="#eadfc6" strokeWidth="29" />
+    <path d="M216 140h54v13h-54Zm5-7h44v7h-44Z" fill="#b0a48f" />
+    <circle cx="242" cy="72" r="10" fill="#657f70" />
+    <path d="m234 85-7 25h28l-6-25Z" fill="#657f70" />
+    <path d="m234 90-12 16m26-16 12 11m-23 8-3 23m13-23 5 23" fill="none" stroke="#657f70" strokeWidth="6" strokeLinecap="round" />
+    <path d="m224 101-8 30m-7 0h14l-2 6h-12Z" stroke="#526e55" strokeWidth="2.5" strokeLinecap="round" fill="#829377" />
+    <circle cx="134" cy="112" r="8" fill="#dbb28b" />
+    <path d="M129 122h12l6 21h-22Z" fill="#bf9278" />
+    <path d="m140 127 15-6m-23 22-6 14m13-14 8 13" fill="none" stroke="#435e57" strokeWidth="4" strokeLinecap="round" />
+    <path d="M308 129h16m-8-34v31" stroke="#926b51" strokeWidth="3.5" strokeLinecap="round" />
+    <circle cx="316" cy="95" r="17" fill="#829377" />
+  </>,
   coastalFort: <>
     <path d="M0 92h360v88H0Z" fill="#a3beb7" />
     <path d="M0 139q88-55 182-22t178 3v60H0Z" fill="#9eae89" />

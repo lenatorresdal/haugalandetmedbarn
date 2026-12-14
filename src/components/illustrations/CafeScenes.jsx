@@ -21,6 +21,23 @@ const cafeScenes = {
     <circle cx="145" cy="169" r="7" fill="#655b48" />
     <circle cx="200" cy="169" r="7" fill="#655b48" />
   </>,
+  familyCinema: <>
+    <path d="M0 138h360v42H0Z" fill="#c1ae91" />
+    <rect x="62" y="14" width="236" height="104" rx="7" fill="#435e57" />
+    <rect x="70" y="22" width="220" height="88" rx="3" fill="#fff8e7" />
+    <circle cx="241" cy="46" r="12" fill="#e9d3a0" />
+    <path d="M70 91q44-27 101 2t119-10v27H70Z" fill="#a3beb7" />
+    <path d="M70 105q38-14 99-2t121-7v14H70Z" fill="#829377" />
+    <path d="m173 49 27 17-27 17Z" fill="#bf9278" />
+    <path d="M30 180v-32q0-12 14-12h34q14 0 14 12v32m176 0v-32q0-12 14-12h34q14 0 14 12v32" fill="#af8264" />
+    <circle cx="127" cy="124" r="13" fill="#655b48" />
+    <circle cx="178" cy="135" r="10" fill="#926b51" />
+    <circle cx="228" cy="122" r="14" fill="#435e57" />
+    <path d="M99 180v-32q0-12 13-12h31q13 0 13 12v32m-1 0v-20q0-12 12-12h24q12 0 12 12v20m-1 0v-34q0-12 13-12h29q13 0 13 12v34" fill="#945f51" />
+    <path d="M176 149l3 16h17l3-16Z" fill="#eadfc6" />
+    <path d="M179 150q-4-4 0-7 4-2 7 1 3-5 7-2 4-2 6 2 2 4-2 6Z" fill="#fff8e7" />
+    <path d="m183 152 2 10m7-10-2 10" stroke="#bf9278" strokeWidth="2" strokeLinecap="round" />
+  </>,
   crossfitTraining: <>
     <path d="M0 134h360v46H0Z" fill="#c3cfbd" />
     <ellipse cx="180" cy="143" rx="112" ry="10" fill="#aebda8" />
