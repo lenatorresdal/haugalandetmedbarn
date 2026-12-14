@@ -1,6 +1,8 @@
 node_modules/
 dist/
 .sites-runtime/
+/design/
+/AGENTS.md
 .DS_Store
 .env*
 !.env.example
